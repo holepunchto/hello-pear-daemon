@@ -21,6 +21,7 @@ This repository provides P2P OTA updates to short-lived CLI programs. It uses a 
   - [Create an upgrade link](#create-an-upgrade-link)
   - [Start](#start)
 - [Builds and signing](#builds-and-signing)
+  - [Shared builds](#shared-builds)
 - [Architecture](#architecture)
   - [Updates](#updates)
 - [Peer-to-Peer Deployments](#peer-to-peer-deployments)
@@ -90,6 +91,16 @@ Development runs are unbundled, so they exercise the daemon lifecycle without re
 
 ## Builds and signing
 
+To build locally, [set the upgrade link](#create-an-upgrade-link) and run the following command.
+
+```sh
+npm run make
+```
+
+This builds an unsigned standalone in `out/<platform>-<arch>/` for the current platform. To target another platform, run a [platform-specific script](#scripts) such as `npm run make:linux-arm64`. Sign the binary separately if needed.
+
+### Shared builds
+
 1. Fork [`hello-pear-ci-build`](https://github.com/holepunchto/hello-pear-ci-build) and enable GitHub Actions in your fork.
 2. In your fork, open **Actions → Build Bare → Run workflow**.
 3. Set `repository` to your app’s `owner/repo` (for example, `holepunchto/hello-pear-daemon`) and `ref` to the branch, tag or commit to build. If `package.json` still has the placeholder, enter the public link from `pear touch` in `upgrade-key`.
@@ -97,8 +108,6 @@ Development runs are unbundled, so they exercise the daemon lifecycle without re
 These builds need no signing secrets. Download unsigned binaries or the combined `<repo>-by-arch` deployment archive from **Artifacts**.
 
 If you rename the app, update `--name` in each `make:<host>` script to match `productName` or `name` in `package.json`.
-
-Run `npm run make` to build locally for the current platform. Both local and shared builds produce unsigned binaries. Sign them separately if needed.
 
 ## Architecture
 
