@@ -20,6 +20,8 @@ This repository provides P2P OTA updates to short-lived CLI programs. It uses a 
   - [Install Dependencies](#install-dependencies)
   - [Create an upgrade link](#create-an-upgrade-link)
   - [Start](#start)
+- [Builds and signing](#builds-and-signing)
+  - [Shared builds](#shared-builds)
 - [Architecture](#architecture)
   - [Updates](#updates)
 - [Peer-to-Peer Deployments](#peer-to-peer-deployments)
@@ -87,6 +89,26 @@ npm start -- --updates --update-window 60000
 
 Development runs are unbundled, so they exercise the daemon lifecycle without replacing the local Bare executable. Updates are applied by standalone builds.
 
+## Builds and signing
+
+To build locally, [set the upgrade link](#create-an-upgrade-link) and run the following command.
+
+```sh
+npm run make
+```
+
+This builds an unsigned standalone in `out/<platform>-<arch>/` for the current platform. To target another platform, run a [platform-specific script](#scripts) such as `npm run make:linux-arm64`. Sign the binary separately if needed.
+
+### Shared builds
+
+1. Fork [`hello-pear-ci-build`](https://github.com/holepunchto/hello-pear-ci-build) and enable GitHub Actions in your fork.
+2. In your fork, open **Actions → Build Bare → Run workflow**.
+3. Set `repository` to your app’s `owner/repo` (for example, `holepunchto/hello-pear-daemon`) and `ref` to the branch, tag or commit to build. If `package.json` still has the placeholder, enter the public link from `pear touch` in `upgrade-key`.
+
+These builds need no signing secrets. Download unsigned binaries or the combined `<repo>-by-arch` deployment archive from **Artifacts**.
+
+If you rename the app, update `--name` in each `make:<host>` script to match `productName` or `name` in `package.json`.
+
 ## Architecture
 
 ### Updates
@@ -105,9 +127,7 @@ npm start -- --no-updates
 
 Use the [`pear`][pear-docs] CLI to deploy applications.
 
-Set the `upgrade` field in `package.json` to your distribution drive link, then follow the default flow from section 4 onward:
-
-[hello-pear-electron: 4. Build Deployment Directory and onward](https://github.com/holepunchto/hello-pear-electron#4-build-deployment-directory-)
+Set the `upgrade` field in `package.json` to your distribution drive link, then follow the [deployment guide](https://docs.pears.com/how-to/operate-an-app/manual-deployment/deployment). If you downloaded the combined deployment archive, extract it before staging.
 
 ## Installing Distributables
 
